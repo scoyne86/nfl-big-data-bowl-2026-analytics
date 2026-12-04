@@ -11,3 +11,4 @@ plotly
 jupyterlab
 ipykernel
 tqdm
+xgboost

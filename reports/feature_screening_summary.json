@@ -1,0 +1,67 @@
+{
+  "target": "post-throw (dx, dy) from position at throw, per post-throw frame, scored players",
+  "excluded_post_play": [
+    "pass_result",
+    "pass_length",
+    "yards_gained",
+    "pre_penalty_yards_gained",
+    "penalty_yards",
+    "play_nullified_by_penalty",
+    "expected_points_added",
+    "home_team_win_probability_added",
+    "visitor_team_win_probability_added",
+    "play_description",
+    "route_of_targeted_receiver",
+    "pass_location_type"
+  ],
+  "runs": [
+    {
+      "feature_set": "with_ball_flight",
+      "n_features": 46,
+      "fit_weeks": [
+        1,
+        10
+      ],
+      "val_weeks": [
+        11,
+        14
+      ],
+      "fit_rows": 308657,
+      "val_rows": 122161,
+      "best_iterations": {
+        "target_dx": 881,
+        "target_dy": 921
+      },
+      "val_rmse_yd": {
+        "xgboost": 1.165,
+        "constant_velocity": 2.284,
+        "stand_still": 6.25
+      },
+      "n_keep": 18
+    },
+    {
+      "feature_set": "pre_throw_only",
+      "n_features": 38,
+      "fit_weeks": [
+        1,
+        10
+      ],
+      "val_weeks": [
+        11,
+        14
+      ],
+      "fit_rows": 308657,
+      "val_rows": 122161,
+      "best_iterations": {
+        "target_dx": 461,
+        "target_dy": 216
+      },
+      "val_rmse_yd": {
+        "xgboost": 1.562,
+        "constant_velocity": 2.284,
+        "stand_still": 6.25
+      },
+      "n_keep": 16
+    }
+  ]
+}
