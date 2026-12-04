@@ -8,8 +8,8 @@ Per target, on train only:
 1. Correlation filter: rank candidates by |corr| with the target; keep a candidate only if its |corr| with every
    already-kept column is <= MAX_ABS_CORR and all kept columns stay below MAX_VIF.
 2. OLS (`LinearRegression`) on the kept columns.
-3. Lasso on the standardized kept columns. The penalty is chosen by `LassoCV` with forward-chaining week folds
-   (fit on earlier weeks, validate on the next two), using the 1-standard-error rule to favour fewer features.
+3. Lasso on the standardized kept columns. The penalty is chosen with forward-chaining week folds (fit on earlier
+   weeks, validate on the next two; selection and scaling redone per fold), using the 1-standard-error rule.
 """
 
 import sys
@@ -22,7 +22,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy import stats
-from sklearn.linear_model import Lasso, LassoCV, LinearRegression, lasso_path
+from sklearn.linear_model import Lasso, LinearRegression, lasso_path
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -33,6 +33,7 @@ OUT = REPORTS / "linear_sklearn"
 MAX_ABS_CORR = 0.7
 MAX_VIF = 5.0
 CV_FOLDS = [(6, [7, 8]), (8, [9, 10]), (10, [11, 12]), (12, [13, 14])]  # (last fit week, validation weeks)
+N_ALPHAS = 60
 SEED = 0
 
 
@@ -60,6 +61,7 @@ def vif_from_corr(corr: np.ndarray) -> np.ndarray:
 
 
 def select(X: pd.DataFrame, y: pd.Series) -> tuple[list[str], pd.DataFrame]:
+    X = X.loc[:, X.std() > 0]
     corr = np.corrcoef(np.column_stack([X.to_numpy(float), y.to_numpy(float)]), rowvar=False)
     cxx, cxy = corr[:-1, :-1], corr[:-1, -1]
     chosen, log = [], []
@@ -80,20 +82,34 @@ def select(X: pd.DataFrame, y: pd.Series) -> tuple[list[str], pd.DataFrame]:
     return names, log
 
 
-def fit_lasso(X: pd.DataFrame, y: pd.Series, weeks: np.ndarray):
-    folds = [(np.flatnonzero(weeks <= last), np.flatnonzero(np.isin(weeks, val))) for last, val in CV_FOLDS]
-    scaler = StandardScaler().fit(X)
-    Z = scaler.transform(X)
-    cv = LassoCV(alphas=60, cv=folds, max_iter=5000, random_state=SEED, n_jobs=-1).fit(Z, y)
-    mse, se = cv.mse_path_.mean(axis=1), cv.mse_path_.std(axis=1, ddof=1) / np.sqrt(len(folds))
+def fit_lasso(X: pd.DataFrame, y: pd.Series, weeks: np.ndarray, cols: list[str]):
+    """Lasso on `cols` (selected on all train weeks); the penalty is tuned with forward-chaining week folds that
+    redo the correlation/VIF selection and the scaling on each fold's fit weeks only."""
+    scaler = StandardScaler().fit(X[cols])
+    Z = scaler.transform(X[cols])
+    alpha_max = np.abs(Z.T @ (y.to_numpy() - y.mean())).max() / len(y)
+    alphas = np.geomspace(alpha_max, alpha_max * 1e-3, N_ALPHAS)
+
+    fold_mse = []
+    for last, val in CV_FOLDS:
+        fit, va = weeks <= last, np.isin(weeks, val)
+        fcols, _ = select(X[fit], y[fit])
+        sc = StandardScaler().fit(X.loc[fit, fcols])
+        y_fit = y[fit]
+        _, path, _ = lasso_path(sc.transform(X.loc[fit, fcols]), y_fit - y_fit.mean(), alphas=alphas, max_iter=5000)
+        pred = y_fit.mean() + sc.transform(X.loc[va, fcols]) @ path
+        fold_mse.append(((y[va].to_numpy()[:, None] - pred) ** 2).mean(axis=0))
+    fold_mse = np.array(fold_mse)
+    mse, se = fold_mse.mean(axis=0), fold_mse.std(axis=0, ddof=1) / np.sqrt(len(CV_FOLDS))
     i_min = int(np.argmin(mse))
-    alpha_1se = float(cv.alphas_[mse <= mse[i_min] + se[i_min]].max())
+    alpha_1se = float(alphas[mse <= mse[i_min] + se[i_min]].max())
+
     model = Lasso(alpha=alpha_1se, max_iter=5000).fit(Z, y)
     coef = model.coef_ / scaler.scale_
     intercept = model.intercept_ - float(np.sum(coef * scaler.mean_))
-    _, path, _ = lasso_path(Z, y - y.mean(), alphas=cv.alphas_, max_iter=5000)
-    info = {"alphas": cv.alphas_, "mse": mse, "se": se, "alpha_min": float(cv.alpha_), "alpha_1se": alpha_1se,
-            "path": path, "columns": list(X.columns)}
+    _, path, _ = lasso_path(Z, y - y.mean(), alphas=alphas, max_iter=5000)
+    info = {"alphas": alphas, "mse": mse, "se": se, "alpha_min": float(alphas[i_min]), "alpha_1se": alpha_1se,
+            "path": path, "columns": cols}
     return coef, intercept, info
 
 
@@ -198,7 +214,7 @@ def main():
 
         ols = LinearRegression().fit(X.loc[is_train, cols], y_tr)
         preds["OLS"][target] = ols.predict(X[cols])
-        coef, intercept, lasso_infos[target] = fit_lasso(X.loc[is_train, cols], y_tr, weeks)
+        coef, intercept, lasso_infos[target] = fit_lasso(X[is_train], y_tr, weeks, cols)
         preds["Lasso"][target] = intercept + X[cols].to_numpy() @ coef
 
         for model, c, b in [("OLS", ols.coef_, ols.intercept_), ("Lasso", coef, intercept)]:
