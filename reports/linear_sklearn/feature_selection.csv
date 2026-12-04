@@ -1,0 +1,97 @@
+column,corr_with_target,decision,vif_in_kept_set,target
+vx_x_t,0.8094,kept,2.9302,target_dx
+t,0.6831,kept,1.4747,target_dx
+vx_lag5_x_t,0.6482,dropped: |r|=0.92 with vx_x_t,,target_dx
+vx,0.6466,dropped: |r|=0.81 with vx_x_t,,target_dx
+sin_dir_x_t,0.6246,dropped: |r|=0.81 with vx_x_t,,target_dx
+s_x_t,0.6162,dropped: |r|=0.75 with vx_x_t,,target_dx
+sin_o_x_t,0.6044,dropped: |r|=0.73 with vx_x_t,,target_dx
+s_lag5_x_t,0.5252,dropped: |r|=0.73 with vx_x_t,,target_dx
+vx_lag5,0.4971,dropped: |r|=0.72 with vx_x_t,,target_dx
+sin_o,0.462,kept,1.963,target_dx
+s,0.4555,kept,1.9241,target_dx
+sin_dir,0.4528,kept,1.7284,target_dx
+x_rel_los_x_t,0.4063,kept,2.3081,target_dx
+s_lag5,0.3897,dropped: |r|=0.86 with s,,target_dx
+a_x_t,-0.3232,kept,1.1839,target_dx
+x_rel_los,0.2927,dropped: |r|=0.81 with x_rel_los_x_t,,target_dx
+a,-0.2043,dropped: |r|=0.81 with a_x_t,,target_dx
+n_players_to_predict_x_t,0.1902,kept,1.332,target_dx
+n_input_frames_x_t,0.1744,kept,1.5647,target_dx
+n_players_to_predict,0.1691,dropped: |r|=0.71 with n_players_to_predict_x_t,,target_dx
+n_input_frames,0.098,dropped: |r|=0.81 with n_input_frames_x_t,,target_dx
+position_ILB,-0.0867,kept,1.4627,target_dx
+position_OLB,-0.0826,kept,1.3706,target_dx
+position_MLB,-0.0744,kept,1.3522,target_dx
+position_CB,0.0607,kept,2.008,target_dx
+position_RB,-0.0498,kept,1.1846,target_dx
+x_x_t,0.0376,kept,1.0996,target_dx
+position_TE,-0.0351,kept,1.251,target_dx
+x,0.0302,dropped: |r|=0.79 with x_x_t,,target_dx
+cos_o_x_t,-0.0245,kept,1.3728,target_dx
+position_DE,-0.0185,kept,1.036,target_dx
+cos_o,-0.0153,dropped: |r|=0.79 with cos_o_x_t,,target_dx
+position_SS,-0.015,kept,1.6547,target_dx
+position_FS,-0.0148,kept,1.8648,target_dx
+position_DT,-0.0117,kept,1.0092,target_dx
+position_FB,-0.0116,kept,1.0087,target_dx
+vy,0.0098,kept,1.648,target_dx
+cos_dir,0.0085,dropped: |r|=0.92 with vy,,target_dx
+vy_x_t,0.0076,dropped: |r|=0.80 with vy,,target_dx
+y,0.0068,kept,1.3451,target_dx
+position_NT,-0.0062,kept,1.0035,target_dx
+vy_lag5,0.0055,dropped: |r|=0.91 with vy,,target_dx
+position_QB,-0.0053,kept,1.0039,target_dx
+cos_dir_x_t,0.0047,dropped: |r|=0.75 with vy,,target_dx
+position_T,-0.0024,kept,1.0003,target_dx
+y_x_t,0.0021,dropped: |r|=0.81 with y,,target_dx
+vy_lag5_x_t,0.0019,dropped: |r|=0.73 with vy,,target_dx
+position_S,-0.0013,kept,1.0197,target_dx
+vy_x_t,0.8782,kept,2.2417,target_dy
+cos_dir_x_t,0.8187,dropped: |r|=0.92 with vy_x_t,,target_dy
+vy,0.7396,dropped: |r|=0.80 with vy_x_t,,target_dy
+vy_lag5_x_t,0.6819,dropped: |r|=0.91 with vy_x_t,,target_dy
+cos_dir,0.6756,dropped: |r|=0.73 with vy_x_t,,target_dy
+vy_lag5,0.5931,dropped: |r|=0.73 with vy_x_t,,target_dy
+cos_o_x_t,0.5656,kept,1.8114,target_dy
+cos_o,0.4749,dropped: |r|=0.79 with cos_o_x_t,,target_dy
+y_x_t,0.3528,kept,1.5492,target_dy
+y,0.3113,dropped: |r|=0.81 with y_x_t,,target_dy
+sin_o_x_t,0.0467,kept,1.9264,target_dy
+sin_o,0.0392,dropped: |r|=0.81 with sin_o_x_t,,target_dy
+n_players_to_predict_x_t,-0.0327,kept,1.3377,target_dy
+vx_lag5_x_t,0.0201,kept,3.5185,target_dy
+x_x_t,-0.0197,kept,1.0964,target_dy
+vx_lag5,0.0189,dropped: |r|=0.81 with vx_lag5_x_t,,target_dy
+s_x_t,0.0184,dropped: |r|=0.71 with vx_lag5_x_t,,target_dy
+s_lag5_x_t,0.0177,dropped: |r|=0.79 with vx_lag5_x_t,,target_dy
+vx_x_t,0.0175,dropped: |r|=0.92 with vx_lag5_x_t,,target_dy
+vx,0.0167,dropped: |r|=0.74 with vx_lag5_x_t,,target_dy
+x_rel_los_x_t,0.0166,kept,2.2224,target_dy
+a_x_t,0.0146,kept,1.0794,target_dy
+x_rel_los,0.0143,dropped: |r|=0.81 with x_rel_los_x_t,,target_dy
+sin_dir,0.0136,kept,1.4853,target_dy
+position_OLB,-0.0112,kept,1.405,target_dy
+sin_dir_x_t,0.0109,dropped: |r|=0.80 with sin_dir,,target_dy
+n_input_frames,-0.0108,kept,1.3795,target_dy
+position_RB,-0.0093,kept,1.1844,target_dy
+position_TE,-0.009,kept,1.2451,target_dy
+a,0.0088,dropped: |r|=0.81 with a_x_t,,target_dy
+position_ILB,0.0085,kept,1.5191,target_dy
+t,-0.0081,kept,1.4446,target_dy
+n_input_frames_x_t,-0.0062,dropped: |r|=0.81 with n_input_frames,,target_dy
+position_QB,-0.0057,kept,1.0036,target_dy
+s_lag5,0.0052,kept,2.0599,target_dy
+position_FS,0.0045,kept,2.0401,target_dy
+position_FB,0.0044,kept,1.0083,target_dy
+s,0.0044,dropped: |r|=0.86 with s_lag5,,target_dy
+position_NT,0.0042,kept,1.004,target_dy
+n_players_to_predict,0.0036,dropped: |r|=0.71 with n_players_to_predict_x_t,,target_dy
+x,-0.0033,dropped: |r|=0.79 with x_x_t,,target_dy
+position_CB,-0.0029,kept,2.2019,target_dy
+position_SS,0.0029,kept,1.7756,target_dy
+position_DE,-0.0024,kept,1.0395,target_dy
+position_DT,0.0019,kept,1.0097,target_dy
+position_S,0.0007,kept,1.0227,target_dy
+position_MLB,0.0004,kept,1.3894,target_dy
+position_T,0.0004,kept,1.0004,target_dy
