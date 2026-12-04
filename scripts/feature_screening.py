@@ -104,7 +104,8 @@ def screen(rows: pd.DataFrame, features: list[str], name: str) -> tuple[pd.DataF
         )
         model.fit(fit[features], fit[target], eval_set=[(val[features], val[target])], verbose=False)
         models[target] = model
-        gain[target] = pd.Series(model.get_booster().get_score(importance_type="total_gain"))
+        used = model.get_booster()[: model.best_iteration + 1]
+        gain[target] = pd.Series(used.get_score(importance_type="total_gain"))
         contribs = model.get_booster().predict(
             xgb.DMatrix(val_sample[features], enable_categorical=True), pred_contribs=True,
             iteration_range=(0, model.best_iteration + 1),
