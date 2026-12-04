@@ -32,3 +32,9 @@ Conventions in processed data:
 
 Plays with no passer or fewer than 5 tracked players are dropped from all tracking-derived tables (3 plays in 2023).
 `data/processed/data_quality.json` holds row counts, the excluded plays, and remaining flagged edge cases.
+
+## Feature screening
+```bash
+.venv/Scripts/python scripts/feature_screening.py   # writes reports/feature_screening_*.{csv,json}
+```
+XGBoost on `analytics_train` only (fit weeks 1–10, score on weeks 11–14). Target: each scored player's post-throw (dx, dy) from their position at the throw. Features are limited to what is known at the throw; post-play columns (`pass_result`, `yards_gained`, EPA/WPA added, penalties, route, pass location, description) are excluded. Two runs: with and without the competition-provided ball landing spot / flight length.
