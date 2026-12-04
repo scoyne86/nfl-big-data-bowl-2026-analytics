@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+114239_nfl_competition_files_published_analytics_final/
+*.parquet

@@ -1,0 +1,47 @@
+{
+  "rows": {
+    "players": 1384,
+    "plays": 14105,
+    "player_play": 173127,
+    "tracking_input": 4879290,
+    "tracking_output": 562799
+  },
+  "supplementary_plays_without_tracking": 3904,
+  "qb_behind_los_frame1_pct": 100.0,
+  "flags": {
+    "plays_without_passer": 0,
+    "plays_with_fewer_than_5_players": 0,
+    "plays_ball_land_outside_field": 232,
+    "plays_nullified_by_penalty": 0,
+    "output_rows_outside_field": 3,
+    "input_rows_accel_gt_15": 8
+  },
+  "nulls_in_plays": {
+    "yardline_side": 199,
+    "route_of_targeted_receiver": 2,
+    "pass_location_type": 15,
+    "team_coverage_man_zone": 2,
+    "team_coverage_type": 2,
+    "penalty_yards": 13753
+  },
+  "excluded_plays": [
+    {
+      "game_id": 2023091001,
+      "play_id": 3216,
+      "has_passer": false,
+      "n_players": 11
+    },
+    {
+      "game_id": 2023112606,
+      "play_id": 4180,
+      "has_passer": false,
+      "n_players": 1
+    },
+    {
+      "game_id": 2023121009,
+      "play_id": 3594,
+      "has_passer": false,
+      "n_players": 11
+    }
+  ]
+}
