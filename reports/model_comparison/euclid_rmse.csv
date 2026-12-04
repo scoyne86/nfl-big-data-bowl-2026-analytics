@@ -1,0 +1,7 @@
+,train,test
+OLS (reference),1.855,1.9268
+Decision Tree,1.6125,1.9559
+Random Forest,0.9282,1.6363
+XGBoost,0.9454,1.598
+SVR,1.412,1.8001
+Constant velocity,2.3996,2.4531
