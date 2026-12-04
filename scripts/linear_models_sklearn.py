@@ -85,7 +85,7 @@ def fit_lasso(X: pd.DataFrame, y: pd.Series, weeks: np.ndarray):
     scaler = StandardScaler().fit(X)
     Z = scaler.transform(X)
     cv = LassoCV(alphas=60, cv=folds, max_iter=5000, random_state=SEED, n_jobs=-1).fit(Z, y)
-    mse, se = cv.mse_path_.mean(axis=1), cv.mse_path_.std(axis=1) / np.sqrt(len(folds))
+    mse, se = cv.mse_path_.mean(axis=1), cv.mse_path_.std(axis=1, ddof=1) / np.sqrt(len(folds))
     i_min = int(np.argmin(mse))
     alpha_1se = float(cv.alphas_[mse <= mse[i_min] + se[i_min]].max())
     model = Lasso(alpha=alpha_1se, max_iter=5000).fit(Z, y)
