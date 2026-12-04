@@ -1,0 +1,88 @@
+feature_set,column,term,vif_main_effects,vif_full_design
+with_ball_flight,a,main effect,1.38,3.99
+with_ball_flight,a_x_t,interaction with t,,7.64
+with_ball_flight,cos_dir,main effect,7.01,19.24
+with_ball_flight,cos_dir_x_t,interaction with t,,19.86
+with_ball_flight,cos_o,main effect,1.91,5.43
+with_ball_flight,cos_o_x_t,interaction with t,,5.61
+with_ball_flight,dist_ball_land,main effect,4.67,12.58
+with_ball_flight,dist_ball_land_x_t,interaction with t,,41.34
+with_ball_flight,dx_ball_land,main effect,3.96,11.05
+with_ball_flight,dx_ball_land_x_t,interaction with t,,21.7
+with_ball_flight,dy_ball_land,main effect,1.5,4.58
+with_ball_flight,dy_ball_land_x_t,interaction with t,,4.78
+with_ball_flight,num_frames_output,main effect,4.36,9.39
+with_ball_flight,num_frames_output_x_t,interaction with t,,7.28
+with_ball_flight,s,main effect,6.53,19.12
+with_ball_flight,s_lag5,main effect,5.88,17.35
+with_ball_flight,s_lag5_x_t,interaction with t,,80.87
+with_ball_flight,s_x_t,interaction with t,,96.97
+with_ball_flight,sin_dir,main effect,4.86,13.69
+with_ball_flight,sin_dir_x_t,interaction with t,,29.25
+with_ball_flight,sin_o,main effect,2.17,6.31
+with_ball_flight,sin_o_x_t,interaction with t,,7.39
+with_ball_flight,t,main effect,1.59,46.9
+with_ball_flight,vx,main effect,16.83,49.12
+with_ball_flight,vx_lag5,main effect,8.98,26.2
+with_ball_flight,vx_lag5_x_t,interaction with t,,65.87
+with_ball_flight,vx_x_t,interaction with t,,121.29
+with_ball_flight,vy,main effect,18.63,52.11
+with_ball_flight,vy_lag5,main effect,7.77,22.39
+with_ball_flight,vy_lag5_x_t,interaction with t,,20.78
+with_ball_flight,vy_x_t,interaction with t,,48.76
+with_ball_flight,x_rel_los,main effect,2.08,5.56
+with_ball_flight,x_rel_los_x_t,interaction with t,,11.08
+with_ball_flight,y,main effect,1.63,4.71
+with_ball_flight,y_x_t,interaction with t,,12.94
+with_ball_flight,ball_land_y,dropped (exact collinearity),,
+with_ball_flight,ball_land_air_yards,dropped (exact collinearity),,
+with_ball_flight,ball_land_y_x_t,dropped (exact collinearity),,
+with_ball_flight,ball_land_air_yards_x_t,dropped (exact collinearity),,
+pre_throw_only,a,main effect,1.4,3.98
+pre_throw_only,a_x_t,interaction with t,,7.53
+pre_throw_only,cos_dir,main effect,7.01,19.08
+pre_throw_only,cos_dir_x_t,interaction with t,,19.51
+pre_throw_only,cos_o,main effect,1.88,5.26
+pre_throw_only,cos_o_x_t,interaction with t,,5.33
+pre_throw_only,n_input_frames,main effect,1.64,4.53
+pre_throw_only,n_input_frames_x_t,interaction with t,,28.92
+pre_throw_only,n_players_to_predict,main effect,1.28,2.79
+pre_throw_only,n_players_to_predict_x_t,interaction with t,,14.37
+pre_throw_only,position_CB,main effect,2.44,2.46
+pre_throw_only,position_DE,main effect,1.05,1.05
+pre_throw_only,position_DT,main effect,1.01,1.01
+pre_throw_only,position_FB,main effect,1.01,1.01
+pre_throw_only,position_FS,main effect,2.54,2.55
+pre_throw_only,position_ILB,main effect,1.63,1.64
+pre_throw_only,position_MLB,main effect,1.47,1.47
+pre_throw_only,position_NT,main effect,1.0,1.01
+pre_throw_only,position_OLB,main effect,1.48,1.49
+pre_throw_only,position_QB,main effect,1.0,1.0
+pre_throw_only,position_RB,main effect,1.3,1.33
+pre_throw_only,position_S,main effect,1.03,1.03
+pre_throw_only,position_SS,main effect,2.09,2.1
+pre_throw_only,position_T,main effect,1.0,1.0
+pre_throw_only,position_TE,main effect,1.27,1.28
+pre_throw_only,s,main effect,6.45,19.04
+pre_throw_only,s_lag5,main effect,6.34,18.37
+pre_throw_only,s_lag5_x_t,interaction with t,,85.78
+pre_throw_only,s_x_t,interaction with t,,97.88
+pre_throw_only,sin_dir,main effect,4.8,13.42
+pre_throw_only,sin_dir_x_t,interaction with t,,28.54
+pre_throw_only,sin_o,main effect,2.27,6.46
+pre_throw_only,sin_o_x_t,interaction with t,,7.49
+pre_throw_only,t,main effect,1.14,71.83
+pre_throw_only,vx,main effect,16.19,46.72
+pre_throw_only,vx_lag5,main effect,10.49,28.01
+pre_throw_only,vx_lag5_x_t,interaction with t,,67.45
+pre_throw_only,vx_x_t,interaction with t,,115.08
+pre_throw_only,vy,main effect,17.11,48.42
+pre_throw_only,vy_lag5,main effect,7.16,20.88
+pre_throw_only,vy_lag5_x_t,interaction with t,,19.53
+pre_throw_only,vy_x_t,interaction with t,,46.1
+pre_throw_only,x,main effect,1.05,3.06
+pre_throw_only,x_rel_los,main effect,3.21,7.05
+pre_throw_only,x_rel_los_x_t,interaction with t,,13.92
+pre_throw_only,x_x_t,interaction with t,,16.38
+pre_throw_only,y,main effect,1.6,4.65
+pre_throw_only,y_x_t,interaction with t,,12.71
