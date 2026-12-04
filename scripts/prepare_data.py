@@ -21,6 +21,7 @@ FPS = 10
 PLAY = ["game_id", "play_id"]
 PLAYER_PLAY = PLAY + ["nfl_id"]
 KEY = PLAYER_PLAY + ["frame_id"]
+TEST_FIRST_WEEK = 15  # time-based split: weeks 1-14 train, 15-18 test
 
 
 def week_from_path() -> pl.Expr:
@@ -298,6 +299,27 @@ def find_invalid_plays(inp: pl.DataFrame, min_players: int = 5) -> pl.DataFrame:
     )
 
 
+def split_by_week(df: pl.DataFrame, test_first_week: int = TEST_FIRST_WEEK) -> tuple[pl.DataFrame, pl.DataFrame, dict]:
+    """Time-based train/test split: all games before `test_first_week` train, the rest test. No random sampling."""
+    train = df.filter(pl.col("week") < test_first_week)
+    test = df.filter(pl.col("week") >= test_first_week)
+    assert train.height + test.height == df.height
+    assert train["game_date"].max() < test["game_date"].min(), "train and test overlap in time"
+    assert train.select(PLAY).unique().join(test.select(PLAY).unique(), on=PLAY).height == 0
+
+    def summary(d: pl.DataFrame) -> dict:
+        return {
+            "weeks": [int(d["week"].min()), int(d["week"].max())],
+            "dates": [str(d["game_date"].min()), str(d["game_date"].max())],
+            "games": d["game_id"].n_unique(),
+            "plays": d.select(PLAY).n_unique(),
+            "rows": d.height,
+            "post_throw_rows": d.filter(pl.col("phase") == "post_throw").height,
+        }
+
+    return train, test, {"train": summary(train), "test": summary(test)}
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     inp, out, sup_raw = load_raw()
@@ -317,6 +339,7 @@ def main():
     report.update(validate_full(trk_in, trk_out, trk_full))
     analytics = build_analytics(trk_full, player_play, players, plays)
     report["analytics_shape"] = list(analytics.shape)
+    train, test, report["split"] = split_by_week(analytics)
     report["excluded_plays"] = invalid.to_dicts()
 
     tables = {
@@ -326,6 +349,8 @@ def main():
         "tracking_input": trk_in,
         "tracking_output": trk_out,
         "analytics": analytics,
+        "analytics_train": train,
+        "analytics_test": test,
         "supplementary": sup,
     }
     for name, df in tables.items():
