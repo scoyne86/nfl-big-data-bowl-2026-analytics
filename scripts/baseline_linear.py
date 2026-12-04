@@ -17,6 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import polars as pl
+import scipy.linalg
 import statsmodels.api as sm
 from sklearn import metrics as skm
 
@@ -78,12 +79,29 @@ def euclid_rmse(dx, dy, pdx, pdy) -> float:
     return float(np.sqrt(np.mean((dx - pdx) ** 2 + (dy - pdy) ** 2)))
 
 
+def drop_collinear(X: pd.DataFrame, is_train: np.ndarray, tol: float = 1e-4) -> tuple[pd.DataFrame, list[str]]:
+    """Drop columns that are (near-)exact linear combinations of others on train, e.g. dy_ball_land = ball_land_y - y.
+
+    Uses pivoted QR on standardized columns; float32 rounding keeps exact identities slightly off zero, hence `tol`.
+    """
+    Z = X[is_train].to_numpy(dtype=float)
+    scale, center = Z.std(axis=0), Z.mean(axis=0)
+    is_const = scale == 0
+    scale[is_const], center[is_const] = 1.0, 0.0
+    _, R, piv = scipy.linalg.qr((Z - center) / scale, mode="economic", pivoting=True)
+    diag = np.abs(np.diag(R))
+    keep = sorted(piv[diag > tol * diag[0]])
+    dropped = [c for i, c in enumerate(X.columns) if i not in set(keep)]
+    return X.iloc[:, keep], dropped
+
+
 def run(rows: pd.DataFrame, name: str) -> tuple[list[dict], dict]:
     kept = pd.read_csv(REPORTS / f"feature_screening_{name}.csv", index_col="feature").query("keep").index.tolist()
     X = design(rows, kept)
     is_train = (rows["split"] == "train").to_numpy()
     X = X.loc[:, (X[is_train].std() > 0) | (X.columns == "const")]
     assert not X.isna().any().any()
+    X, dropped = drop_collinear(X, is_train)
     k = X.shape[1] - 1
 
     records, preds, summaries = [], {}, []
@@ -91,7 +109,10 @@ def run(rows: pd.DataFrame, name: str) -> tuple[list[dict], dict]:
         res = sm.OLS(rows.loc[is_train, target], X[is_train]).fit(
             cov_type="cluster", cov_kwds={"groups": rows.loc[is_train, "game_id"]}
         )
-        summaries.append(f"===== {name} / {target} =====\n{res.summary().as_text()}\n")
+        summaries.append(
+            f"===== {name} / {target} =====\nDropped as linear combinations of other columns: {dropped}\n"
+            f"{res.summary().as_text()}\n"
+        )
         preds[target] = res.predict(X)
         for split, mask in [("train", is_train), ("test", ~is_train)]:
             rec = regression_report(rows.loc[mask, target].to_numpy(), preds[target][mask].to_numpy(), k)
