@@ -26,6 +26,8 @@ Conventions in processed data:
 | `player_play` | `game_id, play_id, nfl_id` | side, role, `player_to_predict`, `num_frames_output`, `age` |
 | `tracking_input` | + `frame_id` | std `x, y, s, a, dir, o`, `vx, vy`, ball-landing offsets/distance, `frames_before_throw`, `t` |
 | `tracking_output` | + `frame_id` | std `x, y`, ball-landing offsets/distance, `frame_id_continuous`, `t` |
+| **`analytics`** | + `frame_id` (continuous) | **Analytics-ready table.** Full play per player: pre-throw input frames then post-throw output frames, `phase` (`pre_throw`/`post_throw`), joined with all `player_play`, `players` and `plays` (incl. supplementary) columns. Post-throw `vx, vy, s, dir, a` derived from position differences, `o` null |
+| `analytics_train` / `analytics_test` | same as `analytics` | Time-based split by week: train = weeks 1–14 (Sep 7 – Dec 11, 2023), test = weeks 15–18 (Dec 14, 2023 – Jan 7, 2024). No random sampling; every game/play is entirely on one side |
 | `supplementary` | `game_id, play_id` | all 18,009 supplementary plays, typed |
 
 Plays with no passer or fewer than 5 tracked players are dropped from all tracking-derived tables (3 plays in 2023).
