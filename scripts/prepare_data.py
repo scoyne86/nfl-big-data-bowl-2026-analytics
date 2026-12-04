@@ -206,6 +206,21 @@ def build_tracking_full(trk_in: pl.DataFrame, trk_out: pl.DataFrame) -> pl.DataF
     )
 
 
+def build_analytics(
+    trk_full: pl.DataFrame, player_play: pl.DataFrame, players: pl.DataFrame, plays: pl.DataFrame
+) -> pl.DataFrame:
+    """Analytics-ready table: one row per player per frame (pre- and post-throw) with player, role and play context."""
+    df = (
+        trk_full.join(player_play, on=PLAYER_PLAY, how="left")
+        .join(players.drop("birth_date"), on="nfl_id", how="left")
+        .join(plays, on=PLAY, how="left")
+    )
+    assert df.height == trk_full.height
+    for col in ["player_role", "position", "game_date", "los_x"]:
+        assert df[col].null_count() == 0, f"unmatched join: {col} has nulls"
+    return df.with_columns(pl.col(pl.String).exclude("play_description").cast(pl.Categorical))
+
+
 def validate_full(trk_in: pl.DataFrame, trk_out: pl.DataFrame, trk_full: pl.DataFrame) -> dict:
     assert trk_full.height == trk_in.height + trk_out.height
     assert trk_full.select(KEY).is_duplicated().sum() == 0
@@ -300,6 +315,8 @@ def main():
 
     report = validate(inp, out, sup, players, plays, player_play, trk_in, trk_out)
     report.update(validate_full(trk_in, trk_out, trk_full))
+    analytics = build_analytics(trk_full, player_play, players, plays)
+    report["analytics_shape"] = list(analytics.shape)
     report["excluded_plays"] = invalid.to_dicts()
 
     tables = {
@@ -308,7 +325,7 @@ def main():
         "player_play": player_play,
         "tracking_input": trk_in,
         "tracking_output": trk_out,
-        "tracking": trk_full,
+        "analytics": analytics,
         "supplementary": sup,
     }
     for name, df in tables.items():

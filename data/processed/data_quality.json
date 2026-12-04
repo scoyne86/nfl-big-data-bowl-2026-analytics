@@ -27,6 +27,10 @@
   "tracking_full_rows": 5442089,
   "speed_jump_at_throw_yds_median": 0.125,
   "speed_jump_at_throw_yds_p95": 0.4,
+  "analytics_shape": [
+    5442089,
+    77
+  ],
   "excluded_plays": [
     {
       "game_id": 2023091001,
