@@ -1,0 +1,9 @@
+feature_set,target,split,n_params,n,R2,adj_R2,RMSE,MAE,MedAE,max_error,explained_var,mean_residual
+with_ball_flight,target_dx,train,40,430818,0.9409,0.9409,0.9731,0.5214,0.2551,26.6757,0.9409,-0.0
+with_ball_flight,target_dx,test,40,131981,0.9297,0.9297,1.0485,0.5452,0.2595,22.7631,0.9297,0.0205
+with_ball_flight,target_dy,train,40,430818,0.9246,0.9246,1.0169,0.5644,0.2879,16.6309,0.9246,-0.0
+with_ball_flight,target_dy,test,40,131981,0.921,0.921,1.0695,0.5798,0.2926,25.1579,0.921,-0.0165
+pre_throw_only,target_dx,train,49,430818,0.9048,0.9048,1.2353,0.6999,0.3847,36.1558,0.9048,-0.0
+pre_throw_only,target_dx,test,49,131981,0.895,0.895,1.2816,0.7267,0.3946,18.3961,0.895,-0.007
+pre_throw_only,target_dy,train,49,430818,0.8604,0.8604,1.3839,0.7321,0.3474,37.5179,0.8604,-0.0
+pre_throw_only,target_dy,test,49,131981,0.857,0.8569,1.4388,0.7562,0.3564,35.0919,0.857,-0.0153
