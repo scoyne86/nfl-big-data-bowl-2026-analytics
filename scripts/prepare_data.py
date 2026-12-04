@@ -167,6 +167,67 @@ def build_tracking_output(out: pl.DataFrame, plays: pl.DataFrame) -> pl.DataFram
     )
 
 
+def build_tracking_full(trk_in: pl.DataFrame, trk_out: pl.DataFrame) -> pl.DataFrame:
+    """One continuous trajectory per player-play: pre-throw (input) frames followed by post-throw (output) frames.
+
+    Output data only has x/y, so post-throw vx/vy/s/dir/a are finite differences of position; o stays null.
+    Players not scored (player_to_predict = False) have pre-throw frames only.
+    """
+    shared = ["t", "x", "y", "dx_ball_land", "dy_ball_land", "dist_ball_land"]
+    pre = trk_in.select(KEY + shared + ["s", "a", "dir", "o", "vx", "vy"]).with_columns(phase=pl.lit("pre_throw"))
+    post = (
+        trk_out.select(PLAYER_PLAY + ["frame_id_continuous"] + shared)
+        .rename({"frame_id_continuous": "frame_id"})
+        .with_columns(phase=pl.lit("post_throw"))
+    )
+    is_post = pl.col("phase") == "post_throw"
+    df = pl.concat([pre, post], how="diagonal_relaxed").sort(KEY)
+    df = df.with_columns(
+        pl.when(is_post).then(pl.col("x").diff().over(PLAYER_PLAY) * FPS).otherwise(pl.col("vx")).alias("vx"),
+        pl.when(is_post).then(pl.col("y").diff().over(PLAYER_PLAY) * FPS).otherwise(pl.col("vy")).alias("vy"),
+    )
+    df = df.with_columns(
+        pl.when(is_post).then((pl.col("vx") ** 2 + pl.col("vy") ** 2).sqrt()).otherwise(pl.col("s")).alias("s"),
+        pl.when(is_post)
+        .then(pl.arctan2(pl.col("vx"), pl.col("vy")).degrees() % 360)
+        .otherwise(pl.col("dir"))
+        .alias("dir"),
+        pl.when(is_post)
+        .then((pl.col("vx").diff() ** 2 + pl.col("vy").diff() ** 2).sqrt().over(PLAYER_PLAY) * FPS)
+        .otherwise(pl.col("a"))
+        .alias("a"),
+    )
+    return df.select(
+        KEY + ["phase", "t", "x", "y", "s", "a", "dir", "o", "vx", "vy", "dx_ball_land", "dy_ball_land", "dist_ball_land"]
+    ).with_columns(
+        pl.col("phase").cast(pl.Enum(["pre_throw", "post_throw"])),
+        pl.col("frame_id").cast(pl.Int16),
+        pl.col(pl.Float64).cast(pl.Float32),
+    )
+
+
+def validate_full(trk_in: pl.DataFrame, trk_out: pl.DataFrame, trk_full: pl.DataFrame) -> dict:
+    assert trk_full.height == trk_in.height + trk_out.height
+    assert trk_full.select(KEY).is_duplicated().sum() == 0
+    frames = trk_full.group_by(PLAYER_PLAY).agg(n=pl.len(), mx=pl.col("frame_id").max(), mn=pl.col("frame_id").min())
+    assert frames.filter((pl.col("mn") != 1) | (pl.col("n") != pl.col("mx"))).height == 0, "gaps in combined frames"
+
+    around_throw = (
+        trk_full.filter(pl.col("t").is_between(-0.05, 0.15))
+        .sort(KEY)
+        .group_by(PLAYER_PLAY)
+        .agg(pl.col("s").first().alias("s_last_pre"), pl.col("s").last().alias("s_first_post"), pl.len())
+        .filter(pl.col("len") == 2)
+    )
+    jump = (around_throw["s_first_post"] - around_throw["s_last_pre"]).abs()
+    assert jump.median() < 0.5, f"post-throw speed discontinuous at throw (median jump {jump.median():.2f} yd/s)"
+    return {
+        "tracking_full_rows": trk_full.height,
+        "speed_jump_at_throw_yds_median": round(float(jump.median()), 3),
+        "speed_jump_at_throw_yds_p95": round(float(jump.quantile(0.95)), 3),
+    }
+
+
 def validate(inp, out, sup, players, plays, player_play, trk_in, trk_out) -> dict:
     assert trk_in.height == inp.height and trk_out.height == out.height
     assert trk_in.select(KEY).is_duplicated().sum() == 0 and trk_out.select(KEY).is_duplicated().sum() == 0
@@ -235,7 +296,10 @@ def main():
     trk_in = build_tracking_input(inp, plays)
     trk_out = build_tracking_output(out, plays)
 
+    trk_full = build_tracking_full(trk_in, trk_out)
+
     report = validate(inp, out, sup, players, plays, player_play, trk_in, trk_out)
+    report.update(validate_full(trk_in, trk_out, trk_full))
     report["excluded_plays"] = invalid.to_dicts()
 
     tables = {
@@ -244,6 +308,7 @@ def main():
         "player_play": player_play,
         "tracking_input": trk_in,
         "tracking_output": trk_out,
+        "tracking": trk_full,
         "supplementary": sup,
     }
     for name, df in tables.items():

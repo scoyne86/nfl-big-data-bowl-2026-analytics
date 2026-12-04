@@ -24,6 +24,9 @@
     "team_coverage_type": 2,
     "penalty_yards": 13753
   },
+  "tracking_full_rows": 5442089,
+  "speed_jump_at_throw_yds_median": 0.125,
+  "speed_jump_at_throw_yds_p95": 0.4,
   "excluded_plays": [
     {
       "game_id": 2023091001,
