@@ -138,8 +138,8 @@ def main():
     pd.set_option("display.width", 200)
     print(table.round(3).to_string(index=False))
     print(pd.DataFrame({(n, s): v for n, d in euclid.items() for s, v in d.items()}).round(3).to_string())
-    (REPORTS / "baseline_linear_euclid_rmse.csv").write_text(
-        pd.DataFrame({f"{n}_{s}": v for n, d in euclid.items() for s, v in d.items()}).round(4).to_csv()
+    pd.DataFrame({f"{n}_{s}": v for n, d in euclid.items() for s, v in d.items()}).round(4).to_csv(
+        REPORTS / "baseline_linear_euclid_rmse.csv"
     )
 
 
