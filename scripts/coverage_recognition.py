@@ -342,7 +342,7 @@ def main():
 
     P = {}
     freq = np.bincount(y[train_idx], minlength=K) / len(train_idx)
-    P["Most common class"] = np.tile(np.eye(K)[freq.argmax()] * 0.999 + 0.001 / K, (n, 1))
+    P["Most common class"] = np.tile(freq, (n, 1))
 
     F = tab_features(plays, snap, throw)
     rounds, params = fit_xgb(F, y, fit, val)
@@ -358,10 +358,15 @@ def main():
         _, hist = fit_cnn(X, y, fit, MAX_EPOCHS, val)
         hist.to_csv(hist_path, index=False, lineterminator="\n")
     epochs = int(hist.loc[hist["val_log_loss"].idxmin(), "epoch"])
-    print(f"CNN refit on weeks 1-{TEST_FIRST_WEEK - 1} for {epochs} epochs", flush=True)
-    net, _ = fit_cnn(X, y, train_idx, epochs)
+    weights = OUT / "coverage_cnn.pt"
+    if "--load-cnn" in sys.argv and weights.exists():
+        net = Net()
+        net.load_state_dict(torch.load(weights))
+    else:
+        print(f"CNN refit on weeks 1-{TEST_FIRST_WEEK - 1} for {epochs} epochs", flush=True)
+        net, _ = fit_cnn(X, y, train_idx, epochs)
+        torch.save(net.state_dict(), weights)
     P["CNN"] = predict_cnn(net, X, np.arange(n))
-    torch.save(net.state_dict(), OUT / "coverage_cnn.pt")
 
     rows = [dict(model=m, split=s, **scores(y[idx], P[m][idx]))
             for m in ["CNN", "XGBoost", "Most common class"] for s, idx in (("train", train_idx), ("test", test_idx))]
@@ -370,6 +375,7 @@ def main():
     print(metrics.round(3).to_string(index=False))
     for m in ["CNN", "XGBoost"]:
         rep = classification_report(y[test], P[m][test].argmax(1), labels=range(K), target_names=LABELS, output_dict=True, zero_division=0)
+        rep["accuracy"] = {"f1-score": rep["accuracy"], "support": len(test_idx)}
         pd.DataFrame(rep).T.to_csv(OUT / f"class_report_{m.lower()}.csv", lineterminator="\n")
         print(m, "\n", classification_report(y[test], P[m][test].argmax(1), labels=range(K), target_names=LABELS, zero_division=0))
     pd.Series(xm.get_booster().get_score(importance_type="gain")).sort_values(ascending=False).rename("gain").to_csv(
