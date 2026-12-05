@@ -12,3 +12,4 @@ jupyterlab
 ipykernel
 tqdm
 xgboost
+torch

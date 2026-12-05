@@ -38,3 +38,10 @@ Plays with no passer or fewer than 5 tracked players are dropped from all tracki
 .venv/Scripts/python scripts/feature_screening.py   # writes reports/feature_screening_*.{csv,json}
 ```
 XGBoost on `analytics_train` only (fit weeks 1–10, score on weeks 11–14). Target: each scored player's post-throw (dx, dy) from their position at the throw. Features are limited to what is known at the throw; post-play columns (`pass_result`, `yards_gained`, EPA/WPA added, penalties, route, pass location, description) are excluded. Two runs: with and without the competition-provided ball landing spot / flight length.
+
+## Coverage recognition
+```bash
+.venv/Scripts/python -m pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU build
+.venv/Scripts/python scripts/coverage_recognition.py   # writes reports/coverage/
+```
+Predicts `team_coverage_type` (7 classes; PREVENT excluded) from one top-down field image per play: offense/defense positions and velocities at the snap and at the throw, on a 1-yd grid from 12 yd behind to 36 yd beyond the LOS. Pre-throw tracking only. A small CNN is compared with XGBoost on hand-built alignment features (defender depths, widths, cushions, man-tracking distances). Epochs/rounds are chosen on weeks 1–10 vs 11–14, then the models are refit on weeks 1–14 and scored on weeks 15–18. `reports/coverage/coverage_recognition.pdf` has the metrics, confusion matrices, average defensive shape per coverage and the most confident misses.
