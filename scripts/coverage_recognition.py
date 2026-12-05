@@ -351,7 +351,7 @@ def main():
     print(f"XGBoost rounds {rounds}, test accuracy {(P['XGBoost'][test].argmax(1) == y[test]).mean():.3f}", flush=True)
 
     hist_path = OUT / "cnn_epochs.csv"
-    if "--reuse-epochs" in sys.argv and hist_path.exists():
+    if {"--reuse-epochs", "--load-cnn"} & set(sys.argv) and hist_path.exists():
         hist = pd.read_csv(hist_path)
     else:
         print("CNN epoch selection", flush=True)
